@@ -36,7 +36,7 @@ python tools/build_data.py ../thai-drive-exam-scraper/output/all_questions.json
 ## โครงสร้าง
 
 ```
-index.html            หน้าเว็บหลัก (single page, ใช้ #/ เป็น route)
+index.html            หน้าเว็บหลัก (single page, ใช้ #practice, #exam, #review, #options เป็น route)
 assets/style.css      สไตล์ (สีจากป้ายจราจรไทย)
 assets/app.js         ตรรกะทั้งหมด
 data/questions.json   ข้อสอบ (สร้างจาก tools/build_data.py)

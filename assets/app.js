@@ -79,9 +79,9 @@
   }
 
   function setNav() {
-    const path = location.hash.split('/')[1] || '';
+    const path = location.hash.slice(1).split('-')[0];
     document.querySelectorAll('.bar-nav a').forEach((a) => {
-      if (a.getAttribute('href') === `#/${path}`) a.setAttribute('aria-current', 'page');
+      if (a.getAttribute('href') === `#${path}`) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
   }
@@ -115,15 +115,15 @@
       <h1>ฝึกสอบใบขับขี่</h1>
       <p class="lede">ข้อสอบ ${DATA.questions.length} ข้อ จาก ${DATA.categories.length} หมวด สอบจริงต้องตอบถูกอย่างน้อย 45 จาก 50 ข้อ</p>
       <div class="signs">
-        <a class="sign-btn" href="#/practice">
+        <a class="sign-btn" href="#practice">
           <span class="sign warn" aria-hidden="true"><span>ฝึก</span></span>
           <span class="sign-label">ฝึกตามหมวด<span class="sign-note">ตอบแล้วเห็นเฉลยทันที</span></span>
         </a>
-        <a class="sign-btn" href="#/exam">
+        <a class="sign-btn" href="#exam">
           <span class="sign order" aria-hidden="true"><span>50</span></span>
           <span class="sign-label">สอบจำลอง<span class="sign-note">50 ข้อ จับเวลา เฉลยตอนจบ</span></span>
         </a>
-        <a class="sign-btn" href="#/review">
+        <a class="sign-btn" href="#review">
           <span class="sign yield" aria-hidden="true"><span>${wrong}</span></span>
           <span class="sign-label">ทบทวนข้อผิด<span class="sign-note">${wrong ? `เหลือ ${wrong} ข้อที่ยังตอบผิด` : 'ยังไม่มีข้อที่ตอบผิด'}</span></span>
         </a>
@@ -142,7 +142,7 @@
     const items = DATA.categories.map((c) => {
       const s = catStats(c.key);
       const avail = store.settings.includeMissing ? s.total : s.ready;
-      return `<li><a href="#/practice/${c.key}">
+      return `<li><a href="#practice-${c.key}">
         <span class="cat-name">${esc(c.name)}</span><span class="small">${avail} ข้อ</span>
         <span class="small">${s.seen ? `ทำแล้ว ${s.seen} ข้อ ตอบถูก ${s.acc}%` : 'ยังไม่ได้ฝึก'}</span>
         <span class="small">${s.ready < s.total && !store.settings.includeMissing ? `รอรูป ${s.total - s.ready}` : ''}</span></a></li>`;
@@ -151,9 +151,9 @@
       <h1>ฝึกตามหมวด</h1>
       <p class="lede">เลือกหมวดที่อยากฝึก ข้อจะถูกสุ่มลำดับทุกครั้ง ตอบแล้วจะเห็นเฉลยทันที</p>
       <ul class="cat-list">${items}
-        <li><a href="#/practice/all"><span class="cat-name">สุ่มทุกหมวด</span><span class="small">${DATA.questions.filter(usable).length} ข้อ</span></a></li>
+        <li><a href="#practice-all"><span class="cat-name">สุ่มทุกหมวด</span><span class="small">${DATA.questions.filter(usable).length} ข้อ</span></a></li>
       </ul>
-      ${store.settings.includeMissing ? '' : '<p class="small">ข้อที่ต้องใช้รูปแต่ยังไม่มีรูปจะถูกซ่อนไว้ เปิดให้แสดงได้ใน <a href="#/settings">ตั้งค่า</a></p>'}`, 'ฝึกตามหมวด');
+      ${store.settings.includeMissing ? '' : '<p class="small">ข้อที่ต้องใช้รูปแต่ยังไม่มีรูปจะถูกซ่อนไว้ เปิดให้แสดงได้ใน <a href="#options">ตั้งค่า</a></p>'}`, 'ฝึกตามหมวด');
   }
 
   function startPractice(ids, label, back) {
@@ -168,10 +168,10 @@
     if (!pool.length) {
       return render(`<h1>${esc(name)}</h1>
         <p class="lede">หมวดนี้ทุกข้อต้องใช้รูปประกอบ และยังไม่มีรูปในโฟลเดอร์ img/</p>
-        <div class="row"><button class="btn" id="show-missing">แสดงข้อที่ยังไม่มีรูป</button><a class="btn ghost" href="#/practice">เลือกหมวดอื่น</a></div>`, name)
+        <div class="row"><button class="btn" id="show-missing">แสดงข้อที่ยังไม่มีรูป</button><a class="btn ghost" href="#practice">เลือกหมวดอื่น</a></div>`, name)
         || (document.getElementById('show-missing').onclick = () => { store.settings.includeMissing = true; save(); practiceRoute(cat); });
     }
-    startPractice(shuffle(pool.map((q) => q.id)), name, '#/practice');
+    startPractice(shuffle(pool.map((q) => q.id)), name, '#practice');
   }
 
   function optionsHTML(q, order, cls = (i) => '') {
@@ -248,10 +248,10 @@
       <div class="row">
         ${wrong.length ? '<button class="btn" id="again-wrong">ฝึกเฉพาะข้อที่ผิด</button>' : ''}
         <button class="btn ghost" id="again">ฝึกชุดนี้อีกครั้ง</button>
-        <a class="btn ghost" href="#/">กลับหน้าแรก</a>
+        <a class="btn ghost" href="#">กลับหน้าแรก</a>
       </div>`, 'สรุป');
     const w = document.getElementById('again-wrong');
-    if (w) w.onclick = () => startPractice(shuffle(wrong), 'ทบทวนข้อผิด', '#/review');
+    if (w) w.onclick = () => startPractice(shuffle(wrong), 'ทบทวนข้อผิด', '#review');
     document.getElementById('again').onclick = () => startPractice(shuffle(s.ids), s.label, s.back);
   }
 
@@ -263,13 +263,13 @@
       <p class="lede">ข้อที่ตอบผิดครั้งล่าสุดจะอยู่ที่นี่ ตอบถูกเมื่อไรข้อนั้นจะหายไปจากรายการ</p>
       ${ids.length ? `<ul class="cat-list">${byCat.map(([c, n]) => `<li><a href="#" data-cat="${c.key}"><span class="cat-name">${esc(c.name)}</span><span class="small">${n} ข้อ</span></a></li>`).join('')}</ul>
         <button class="btn" id="all-wrong">ทบทวนทั้งหมด ${ids.length} ข้อ</button>`
-        : '<div class="panel"><p>ยังไม่มีข้อที่ตอบผิด เริ่มจาก<a href="#/practice">ฝึกตามหมวด</a> หรือ<a href="#/exam">สอบจำลอง</a> ได้เลย</p></div>'}`, 'ทบทวนข้อผิด');
+        : '<div class="panel"><p>ยังไม่มีข้อที่ตอบผิด เริ่มจาก<a href="#practice">ฝึกตามหมวด</a> หรือ<a href="#exam">สอบจำลอง</a> ได้เลย</p></div>'}`, 'ทบทวนข้อผิด');
     app.querySelectorAll('[data-cat]').forEach((a) => (a.onclick = (e) => {
       e.preventDefault();
-      startPractice(shuffle(ids.filter((id) => BY_ID[id].cat === a.dataset.cat)), 'ทบทวนข้อผิด', '#/review');
+      startPractice(shuffle(ids.filter((id) => BY_ID[id].cat === a.dataset.cat)), 'ทบทวนข้อผิด', '#review');
     }));
     const all = document.getElementById('all-wrong');
-    if (all) all.onclick = () => startPractice(shuffle(ids), 'ทบทวนข้อผิด', '#/review');
+    if (all) all.onclick = () => startPractice(shuffle(ids), 'ทบทวนข้อผิด', '#review');
   }
 
   /* ---------------- mock exam ---------------- */
@@ -289,7 +289,7 @@
     render(`<h1>สอบจำลอง</h1>
       <p class="lede">สุ่ม ${count} ข้อจากทุกหมวด ผ่านเมื่อตอบถูกอย่างน้อย ${passMark(count)} ข้อ ระหว่างสอบจะไม่เห็นเฉลย ย้อนกลับไปแก้คำตอบและปักธงข้อที่ไม่แน่ใจได้</p>
       <div class="panel">
-        <p>เวลา: ${st.timer ? `${st.minutes} นาที` : 'ไม่จับเวลา'} <span class="small">(เปลี่ยนได้ใน <a href="#/settings">ตั้งค่า</a>)</span></p>
+        <p>เวลา: ${st.timer ? `${st.minutes} นาที` : 'ไม่จับเวลา'} <span class="small">(เปลี่ยนได้ใน <a href="#options">ตั้งค่า</a>)</span></p>
         ${pool.length < st.count ? `<p class="small">ตอนนี้มีข้อที่พร้อมใช้ ${pool.length} ข้อ จึงสุ่มได้ไม่ครบ ${st.count} ข้อ</p>` : ''}
         <button class="btn" id="go">เริ่มสอบ</button>
       </div>`, 'สอบจำลอง');
@@ -409,7 +409,7 @@
     store.lastResult = result;
     store.exam = null;
     save();
-    location.hash = '#/result';
+    location.hash = '#result';
   }
 
   function result() {
@@ -438,15 +438,15 @@
       <p class="lede">${r.timeUp ? 'หมดเวลา ระบบส่งข้อสอบให้อัตโนมัติ ' : ''}เกณฑ์ผ่าน ${passMark(r.total)} ข้อ ใช้เวลา ${r.mins} นาที</p>
       <div class="row">
         ${wrong.length ? '<button class="btn" id="fix">ฝึกเฉพาะข้อที่ผิด</button>' : ''}
-        <a class="btn ghost" href="#/exam">สอบชุดใหม่</a>
+        <a class="btn ghost" href="#exam">สอบชุดใหม่</a>
       </div>
       <section class="panel"><h3>คะแนนแยกหมวด</h3>${cats}</section>
       <h2>เฉลยทุกข้อ</h2>
-      <div class="grid">${r.ids.map((id, k) => `<a class="cell ${r.answers[id] === BY_ID[id].ans ? 'r' : 'w'}" href="#/result" data-k="${k + 1}" style="display:grid;place-items:center;text-decoration:none">${k + 1}</a>`).join('')}</div>
+      <div class="grid">${r.ids.map((id, k) => `<a class="cell ${r.answers[id] === BY_ID[id].ans ? 'r' : 'w'}" href="#result" data-k="${k + 1}" style="display:grid;place-items:center;text-decoration:none">${k + 1}</a>`).join('')}</div>
       <label class="check"><input type="checkbox" id="only-wrong"> แสดงเฉพาะข้อที่ผิด</label>
       <div id="items">${items}</div>`, 'ผลสอบจำลอง');
     const fix = document.getElementById('fix');
-    if (fix) fix.onclick = () => startPractice(shuffle(wrong), 'ฝึกข้อที่ผิดจากสอบจำลอง', '#/result');
+    if (fix) fix.onclick = () => startPractice(shuffle(wrong), 'ฝึกข้อที่ผิดจากสอบจำลอง', '#result');
     app.querySelectorAll('.grid .cell').forEach((c) => (c.onclick = (e) => { e.preventDefault(); document.getElementById(`r${c.dataset.k}`).scrollIntoView({ behavior: 'smooth' }); }));
     app.querySelectorAll('#items .opt').forEach((b) => (b.disabled = true));
     document.getElementById('only-wrong').onchange = (e) => {
@@ -487,7 +487,7 @@
       const d = dialog(`<h3>ลบประวัติการฝึกทั้งหมดไหม</h3><p>สถิติ ข้อที่ตอบผิด และคะแนนสอบจำลองจะหายทั้งหมด กู้คืนไม่ได้</p>
         <div class="row"><button class="btn danger" id="r-yes">ลบประวัติ</button><button class="btn ghost" id="r-no">ยกเลิก</button></div>`);
       d.querySelector('#r-no').onclick = () => d.close();
-      d.querySelector('#r-yes').onclick = () => { const keep = store.settings; store = defaults(); store.settings = keep; save(); d.close(); announce('ลบประวัติแล้ว'); home(); location.hash = '#/'; };
+      d.querySelector('#r-yes').onclick = () => { const keep = store.settings; store = defaults(); store.settings = keep; save(); d.close(); announce('ลบประวัติแล้ว'); home(); location.hash = ''; };
     };
   }
 
@@ -502,14 +502,15 @@
   /* ---------------- router ---------------- */
   function route() {
     setNav();
-    const [, page = '', arg] = location.hash.split('/');
+    // routes are plain #names: #practice, #practice-law, #exam, #result, #review, #options
+    const [page = '', arg] = location.hash.slice(1).split(/-(.*)/);
     if (page !== 'exam' && store.exam && !store.exam.done && store.exam.timer && store.exam.endsAt < Date.now()) finishExam(true);
     switch (page) {
       case 'practice': return arg ? practiceRoute(arg) : practiceList();
       case 'review': return review();
       case 'exam': return examStart();
       case 'result': return result();
-      case 'settings': return settings();
+      case 'options': return settings();
       default: return home();
     }
   }
