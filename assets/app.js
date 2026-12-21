@@ -43,6 +43,7 @@
   const passMark = (total) => Math.ceil(total * 0.9);
   const usable = (q) => q.ready || store.settings.includeMissing;
   const orderFor = (q) => (q.fixed ? range(q.opts.length) : shuffle(range(q.opts.length)));
+  const BACK = '<a class="back-home" href="#">‹ กลับหน้าหลัก</a>';
   const fmtTime = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
   const fmtDate = (t) => new Date(t).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
@@ -148,7 +149,7 @@
         <span class="small">${s.ready < s.total && !store.settings.includeMissing ? `รอรูป ${s.total - s.ready}` : ''}</span></a></li>`;
     }).join('');
     render(`
-      <h1>ฝึกตามหมวด</h1>
+      ${BACK}<h1>ฝึกตามหมวด</h1>
       <p class="lede">เลือกหมวดที่อยากฝึก ข้อจะถูกสุ่มลำดับทุกครั้ง ตอบแล้วจะเห็นเฉลยทันที</p>
       <ul class="cat-list">${items}
         <li><a href="#practice-all"><span class="cat-name">สุ่มทุกหมวด</span><span class="small">${DATA.questions.filter(usable).length} ข้อ</span></a></li>
@@ -166,7 +167,7 @@
     const name = cat === 'all' ? 'สุ่มทุกหมวด' : CAT_NAME[cat];
     if (!name) return practiceList();
     if (!pool.length) {
-      return render(`<h1>${esc(name)}</h1>
+      return render(`${BACK}<h1>${esc(name)}</h1>
         <p class="lede">หมวดนี้ทุกข้อต้องใช้รูปประกอบ และยังไม่มีรูปในโฟลเดอร์ img/</p>
         <div class="row"><button class="btn" id="show-missing">แสดงข้อที่ยังไม่มีรูป</button><a class="btn ghost" href="#practice">เลือกหมวดอื่น</a></div>`, name)
         || (document.getElementById('show-missing').onclick = () => { store.settings.includeMissing = true; save(); practiceRoute(cat); });
@@ -243,7 +244,7 @@
   function practiceDone() {
     const s = session;
     const wrong = s.ids.filter((id) => store.stats[id] && store.stats[id].last === 0);
-    render(`<h1>จบรอบนี้แล้ว</h1>
+    render(`${BACK}<h1>จบรอบนี้แล้ว</h1>
       <p class="lede">${esc(s.label)}: ตอบถูก ${s.right} จาก ${s.answered} ข้อ (${pct(s.right, s.answered)}%)</p>
       <div class="row">
         ${wrong.length ? '<button class="btn" id="again-wrong">ฝึกเฉพาะข้อที่ผิด</button>' : ''}
@@ -259,7 +260,7 @@
   function review() {
     const ids = wrongIds();
     const byCat = DATA.categories.map((c) => [c, ids.filter((id) => BY_ID[id].cat === c.key).length]).filter(([, n]) => n);
-    render(`<h1>ทบทวนข้อผิด</h1>
+    render(`${BACK}<h1>ทบทวนข้อผิด</h1>
       <p class="lede">ข้อที่ตอบผิดครั้งล่าสุดจะอยู่ที่นี่ ตอบถูกเมื่อไรข้อนั้นจะหายไปจากรายการ</p>
       ${ids.length ? `<ul class="cat-list">${byCat.map(([c, n]) => `<li><a href="#" data-cat="${c.key}"><span class="cat-name">${esc(c.name)}</span><span class="small">${n} ข้อ</span></a></li>`).join('')}</ul>
         <button class="btn" id="all-wrong">ทบทวนทั้งหมด ${ids.length} ข้อ</button>`
@@ -277,7 +278,7 @@
     const ex = store.exam;
     if (ex && !ex.done) {
       const left = ex.timer ? ex.endsAt - Date.now() : null;
-      return render(`<h1>สอบจำลอง</h1>
+      return render(`${BACK}<h1>สอบจำลอง</h1>
         <p class="lede">มีชุดที่ทำค้างไว้ ตอบแล้ว ${Object.keys(ex.answers).length}/${ex.ids.length} ข้อ${left !== null ? ` เหลือเวลา ${fmtTime(left)}` : ''}</p>
         <div class="row"><button class="btn" id="resume">ทำต่อ</button><button class="btn ghost" id="discard">ทิ้งชุดนี้แล้วเริ่มใหม่</button></div>`, 'สอบจำลอง')
         || (document.getElementById('resume').onclick = () => examQ(ex.cur),
@@ -286,7 +287,7 @@
     const pool = DATA.questions.filter(usable);
     const st = store.settings;
     const count = Math.min(st.count, pool.length);
-    render(`<h1>สอบจำลอง</h1>
+    render(`${BACK}<h1>สอบจำลอง</h1>
       <p class="lede">สุ่ม ${count} ข้อจากทุกหมวด ผ่านเมื่อตอบถูกอย่างน้อย ${passMark(count)} ข้อ ระหว่างสอบจะไม่เห็นเฉลย ย้อนกลับไปแก้คำตอบและปักธงข้อที่ไม่แน่ใจได้</p>
       <div class="panel">
         <p>เวลา: ${st.timer ? `${st.minutes} นาที` : 'ไม่จับเวลา'} <span class="small">(เปลี่ยนได้ใน <a href="#options">ตั้งค่า</a>)</span></p>
@@ -372,7 +373,9 @@
     const d = dialog(`<h3>ทุกข้อ</h3>
       <div class="legend"><span><i class="sw done"></i>ตอบแล้ว</span><span><i class="sw"></i>ยังไม่ตอบ</span><span><i class="sw flag"></i>ปักธง</span></div>
       <div class="grid">${ex.ids.map((id, k) => `<button class="cell ${ex.answers[id] !== undefined ? 'done' : ''} ${ex.flags[id] ? 'flag' : ''} ${k === ex.cur ? 'current' : ''}" data-k="${k}" aria-label="ข้อ ${k + 1}${ex.answers[id] !== undefined ? ' ตอบแล้ว' : ' ยังไม่ตอบ'}${ex.flags[id] ? ' ปักธง' : ''}">${k + 1}</button>`).join('')}</div>
-      <div class="row"><button class="btn" id="d-submit">ส่งข้อสอบ</button><button class="btn ghost" id="d-close">ปิด</button></div>`);
+      <p class="small">ออกไปหน้าหลักได้ คำตอบจะถูกบันทึกไว้ แต่เวลาสอบยังเดินต่อ</p>
+      <div class="row"><button class="btn" id="d-submit">ส่งข้อสอบ</button><a class="btn ghost" href="#">กลับหน้าหลัก</a><button class="btn ghost" id="d-close">ปิด</button></div>`);
+    d.querySelector('a[href="#"]').onclick = () => d.close();
     d.querySelectorAll('.cell').forEach((c) => (c.onclick = () => { d.close(); examQ(Number(c.dataset.k)); }));
     d.querySelector('#d-close').onclick = () => d.close();
     d.querySelector('#d-submit').onclick = () => { d.close(); confirmSubmit(); };
@@ -430,7 +433,7 @@
       </div>`;
     }).join('');
     render(`
-      <h1>ผลสอบจำลอง</h1>
+      ${BACK}<h1>ผลสอบจำลอง</h1>
       <div class="verdict">
         <span class="big">${r.score}<small>/${r.total}</small></span>
         <span class="stamp ${r.pass ? 'pass' : 'fail'}">${r.pass ? 'ผ่าน' : 'ไม่ผ่าน'}</span>
@@ -458,7 +461,7 @@
   /* ---------------- settings ---------------- */
   function settings() {
     const s = store.settings;
-    render(`<h1>ตั้งค่า</h1>
+    render(`${BACK}<h1>ตั้งค่า</h1>
       <div class="field"><label for="theme">ธีม</label>
         <select id="theme"><option value="light">สว่าง</option><option value="dark">มืด</option></select></div>
       <div class="field"><label for="font">ขนาดตัวอักษร</label>
