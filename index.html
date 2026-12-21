@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>ฝึกสอบใบขับขี่</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+Thai+Looped:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <script>
+    try {
+      var s = JSON.parse(localStorage.getItem('tde:v1') || '{}').settings || {};
+      if (s.theme) document.documentElement.dataset.theme = s.theme;
+      if (s.font) document.documentElement.style.setProperty('--scale', s.font);
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="#/">ฝึกสอบใบขับขี่</a>
+    <nav class="bar-nav" aria-label="เมนูหลัก">
+      <a href="#/practice">ฝึกตามหมวด</a>
+      <a href="#/exam">สอบจำลอง</a>
+      <a href="#/review">ทบทวนข้อผิด</a>
+      <a href="#/settings" aria-label="ตั้งค่า">ตั้งค่า</a>
+    </nav>
+  </header>
+  <main id="app" tabindex="-1">
+    <p class="loading">กำลังโหลดข้อสอบ…</p>
+  </main>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+  <script src="assets/app.js"></script>
+</body>
+</html>
